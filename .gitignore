@@ -1,0 +1,4 @@
+data/
+simulator/
+.env
+__pycache__/

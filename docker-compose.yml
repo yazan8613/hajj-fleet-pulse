@@ -1,0 +1,41 @@
+# Database service is self-contained. The course simulator service is enabled only
+# after the instructor-provided ./simulator source/config and ./data CSVs are supplied.
+services:
+  db:
+    image: mobilitydb/mobilitydb:17-3.5-1.3
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: student
+      POSTGRES_DB: transit
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/00-init.sql:/docker-entrypoint-initdb.d/99-course-init.sql:ro
+      - ./data:/data:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  sim:
+    profiles: ["simulator"]
+    build: ./simulator
+    image: hajj-fleet-pulse-sim:1.0.0
+    restart: unless-stopped
+    environment:
+      SIM_CONFIG_FILE: ${SIM_CONFIG_FILE:-}
+      SIM_SPEED_FACTOR: ${SIM_SPEED_FACTOR:-10}
+      SIM_AUTOSTART: ${SIM_AUTOSTART:-true}
+      REPORT_MEAN_SEC: ${REPORT_MEAN_SEC:-5}
+      REPORT_SEED: ${REPORT_SEED:-2901}
+      API_TOKEN: ${API_TOKEN:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      FAULTS_LOG: /logs/faults.jsonl
+    volumes:
+      - ./data:/data:ro
+      - ./logs:/logs
+      - ./simulator/config.example.json:/config/course.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  pgdata:
