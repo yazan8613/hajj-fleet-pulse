@@ -22,7 +22,7 @@ services:
     image: hajj-fleet-pulse-sim:1.0.0
     restart: unless-stopped
     environment:
-      SIM_CONFIG_FILE: ${SIM_CONFIG_FILE:-}
+      SIM_CONFIG_FILE: ${SIM_CONFIG_FILE:-/config/course.json}
       SIM_SPEED_FACTOR: ${SIM_SPEED_FACTOR:-10}
       SIM_AUTOSTART: ${SIM_AUTOSTART:-true}
       REPORT_MEAN_SEC: ${REPORT_MEAN_SEC:-5}
